@@ -1,0 +1,5 @@
+# .venv 的精确版本。建环境：python -m venv .venv && .venv\Scripts\python -m pip install -r requirements-dev.txt
+PyYAML==6.0.4
+mcp==2.3.0
+pytest==9.2.0
+ruff==0.17.6

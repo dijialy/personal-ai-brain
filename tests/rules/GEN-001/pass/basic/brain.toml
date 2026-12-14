@@ -1,0 +1,3 @@
+[targets.codex]
+rules_file = "~/.codex/AGENTS.md"
+skills_dir = ""

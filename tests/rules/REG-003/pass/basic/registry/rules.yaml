@@ -1,0 +1,12 @@
+version: 1
+skills: {}
+rules:
+- id: FMT-001
+  title: 编码规则
+  severity: error
+  status: active
+  skill: demo
+  check: brainkit.checks.fmt:check_encoding
+  paths:
+  - brain/**/*.md
+  fixtures: required

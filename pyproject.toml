@@ -1,0 +1,22 @@
+# brainkit 不安装成包：以仓库根为 sys.path 运行（python -m brainkit ...），
+# 这样每个 worktree 都用自己的代码；.venv 只提供第三方依赖。
+[project]
+name = "brainkit"
+version = "0.0.1"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.3,<3"]
+dev = ["pytest>=9", "ruff>=0.17"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["e2e: 跨客户端端到端测试，消耗模型额度，只手动运行"]
+addopts = "-m \"not e2e\""
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["tests/rules"]

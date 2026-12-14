@@ -1,0 +1,200 @@
+# 规则表：唯一真源。格式见 docs/spec/02-rules-and-lint.md
+# 新增规则 = 本表加条目 + 实现检查函数 + 正反样例（或验收测试）+ 对应 skill 正文写上编号。
+version: 1
+
+skills: {}
+
+rules:
+  # ---- 编码 ----
+  - id: FMT-001
+    title: brain/ 下文本文件必须是 UTF-8 无 BOM、LF 换行
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.fmt:check_encoding
+    paths: ["brain/**/*.md", "brain/**/*.yaml", "registry/*.yaml"]
+    fixtures: required
+
+  # ---- 记录（docs/spec/01-records.md）----
+  - id: REC-001
+    title: 记录必须有 YAML 映射形式的 front matter
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_frontmatter
+    paths: &record_paths ["brain/memory/*.md", "brain/knowledge/*.md", "brain/experience/*.md", "brain/projects/*.md"]
+    fixtures: required
+
+  - id: REC-002
+    title: 记录必填字段齐全且非空
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_required_fields
+    paths: *record_paths
+    fixtures: required
+
+  - id: REC-003
+    title: 记录字段值类型和枚举合法
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_field_values
+    paths: *record_paths
+    fixtures: required
+
+  - id: REC-004
+    title: 记录 id 格式、前缀、文件名、目录一致
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_id
+    paths: *record_paths
+    fixtures: required
+
+  - id: REC-005
+    title: 记录 id 全库唯一
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_unique_ids
+    paths: *record_paths
+    fixtures: required
+
+  - id: REC-006
+    title: updated 不早于 created
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_dates
+    paths: *record_paths
+    fixtures: required
+
+  - id: REC-007
+    title: 废弃状态与 superseded_by / deprecated_reason 一致
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_deprecation
+    paths: *record_paths
+    fixtures: required
+
+  - id: REC-008
+    title: 记录引用的 id 必须存在
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_references
+    paths: *record_paths
+    fixtures: required
+
+  - id: REC-009
+    title: 记录不允许未知字段（x-* 除外）
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_unknown_fields
+    paths: *record_paths
+    fixtures: required
+
+  - id: REC-010
+    title: 记录正文非空
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.records:check_body
+    paths: *record_paths
+    fixtures: required
+
+  # ---- Skill 文件 ----
+  - id: SKL-001
+    title: SKILL.md 的 name 与目录一致、description 合法
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.skills:check_skill_file
+    paths: ["brain/skills/*/SKILL.md"]
+    fixtures: required
+
+  # ---- 规则表与配对（docs/spec/02-rules-and-lint.md）----
+  - id: REG-001
+    title: 规则表结构合法
+    severity: error
+    report: always
+    status: active
+    skill: null
+    check: brainkit.checks.registry:check_registry
+    paths: ["registry/rules.yaml"]
+    fixtures: required
+
+  - id: REG-002
+    title: 规则的正反样例存在且结果符合预期
+    severity: error
+    report: always
+    status: active
+    skill: null
+    check: brainkit.checks.registry:check_fixtures
+    paths: ["registry/rules.yaml"]
+    fixtures: acceptance
+    acceptance_test: tests/acceptance/test_registry.py::test_broken_fixture_is_reported
+
+  - id: REG-003
+    title: 规则指向的 skill 存在且正文写了该规则编号
+    severity: error
+    report: always
+    status: active
+    skill: null
+    check: brainkit.checks.registry:check_skill_mentions
+    paths: ["registry/rules.yaml"]
+    fixtures: required
+
+  - id: REG-004
+    title: skill 正文里出现的规则编号都必须在规则表里且未作废
+    severity: error
+    report: always
+    status: active
+    skill: null
+    check: brainkit.checks.registry:check_unknown_mentions
+    paths: ["brain/skills/*/SKILL.md"]
+    fixtures: required
+
+  - id: REG-005
+    title: 规范性 skill 至少被一条 active 规则引用
+    severity: error
+    report: always
+    status: active
+    skill: null
+    check: brainkit.checks.registry:check_normative
+    paths: ["registry/rules.yaml"]
+    fixtures: required
+
+  # ---- 检查代码自身 ----
+  - id: LNT-001
+    title: 检查模块只能 import 白名单模块（不联网、不调模型、不开子进程）
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.lint_purity:check_imports
+    paths: ["brainkit/checks/*.py"]
+    fixtures: required
+
+  # ---- 基线（docs/spec/03-baseline.md）----
+  - id: BAS-001
+    title: 基线只减不增
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.baseline_ratchet:check_ratchet
+    paths: [".brain/baseline.json"]
+    fixtures: acceptance
+    acceptance_test: tests/acceptance/test_baseline.py::test_ratchet_blocks_growth
+
+  # ---- 生成（docs/spec/04-distribution.md）----
+  - id: GEN-001
+    title: 全局规则片段文件名和 front matter 合法
+    severity: error
+    status: active
+    skill: null
+    check: brainkit.checks.gen_sources:check_fragments
+    paths: ["brain/rules/global/*.md"]
+    fixtures: required

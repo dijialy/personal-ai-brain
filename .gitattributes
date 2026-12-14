@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# FMT-001 的样例故意包含 BOM 和 CRLF，不能被 git 改写
+tests/rules/FMT-001/** -text
+# 来源快照必须逐字节保留（T06 测试校验 sha256）
+tests/unit/data/** -text

@@ -1,0 +1,16 @@
+# 生成目标配置，见 docs/spec/04-distribution.md
+# skills_dir 为空 = 不向该目标分发 skills。路径依据见 docs/research/client-paths.md 末尾的“Lead 决定”。
+
+[targets.claude]
+rules_file = "~/.claude/CLAUDE.md"
+skills_dir = "~/.claude/skills"
+
+[targets.codex]
+rules_file = "~/.codex/AGENTS.md"
+skills_dir = "~/.agents/skills"  # Codex 官方用户级目录；Gemini CLI 也读这里
+
+[targets.gemini]
+# 一个目标同时服务 Gemini CLI 和 Antigravity（agy）：两者都读 ~/.gemini/GEMINI.md。
+# skills 放 ~/.gemini/config/skills：Antigravity App 和 CLI 都读，App 不读 ~/.gemini/skills。
+rules_file = "~/.gemini/GEMINI.md"
+skills_dir = "~/.gemini/config/skills"

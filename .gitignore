@@ -1,0 +1,12 @@
+.venv/
+.venv-mcp/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.brain/backups/
+.brain/index/
+.orch/wt/
+.orch-ctx/
+.brain/write.lock
+brain/**/.brain-tmp.*.tmp
